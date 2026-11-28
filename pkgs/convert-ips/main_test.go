@@ -24,22 +24,15 @@ func testBuilders() map[string]*netipx.IPSetBuilder {
 	return builders
 }
 
-func TestBinaryAndTextCoverage(t *testing.T) {
+func TestBinaryCoverage(t *testing.T) {
 	out := t.TempDir()
 	if err := writeCountries(out, testBuilders()); err != nil {
 		t.Fatal(err)
 	}
 	want := []string{"192.0.2.0/24", "2001:db8::/32"}
 	for _, country := range countries {
-		base := filepath.Join(out, "ips-"+strings.ToLower(country))
-		text, err := os.ReadFile(base + ".txt")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !reflect.DeepEqual(strings.Fields(string(text)), want) {
-			t.Fatalf("incorrect merged coverage: %s", text)
-		}
-		binary, err := os.ReadFile(base + ".srs")
+		name := filepath.Join(out, "ips-"+strings.ToLower(country)+".srs")
+		binary, err := os.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -50,8 +43,8 @@ func TestBinaryAndTextCoverage(t *testing.T) {
 		if decoded.Version != 2 || len(decoded.Options.Rules) != 1 {
 			t.Fatalf("unexpected SRS format: %+v", decoded)
 		}
-		if !reflect.DeepEqual([]string(decoded.Options.Rules[0].DefaultOptions.IPCIDR), want) {
-			t.Fatal("binary coverage differs from text coverage")
+		if got := []string(decoded.Options.Rules[0].DefaultOptions.IPCIDR); !reflect.DeepEqual(got, want) {
+			t.Fatalf("incorrect merged coverage: got %v, want %v", got, want)
 		}
 	}
 }

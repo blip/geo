@@ -124,11 +124,8 @@ func writeCountries(outDir string, builders map[string]*netipx.IPSetBuilder) err
 		if err != nil {
 			return err
 		}
-		base := filepath.Join(outDir, "ips-"+strings.ToLower(country))
-		if err := os.WriteFile(base+".srs", binary.Bytes(), 0o644); err != nil {
-			return err
-		}
-		if err := os.WriteFile(base+".txt", []byte(strings.Join(cidrs, "\n")+"\n"), 0o644); err != nil {
+		name := filepath.Join(outDir, "ips-"+strings.ToLower(country)+".srs")
+		if err := os.WriteFile(name, binary.Bytes(), 0o644); err != nil {
 			return err
 		}
 	}
